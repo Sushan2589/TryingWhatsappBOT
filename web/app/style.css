@@ -1,0 +1,47 @@
+@import "tailwindcss";
+body {
+  background: #f7f6ef;
+  color: #173e36;
+  font-family: Arial, sans-serif;
+}
+button,
+select,
+label {
+  cursor: pointer;
+}
+button,
+select,
+.upload {
+  border: 1px solid #c7d5cc;
+  border-radius: 10px;
+  background: white;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+button:hover,
+.upload:hover {
+  background: #e4efe7;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.primary,
+.primary:hover {
+  background: #14584a;
+  color: white;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+}
+small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: bold;
+}
+p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
