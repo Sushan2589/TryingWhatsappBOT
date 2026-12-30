@@ -1,0 +1,16 @@
+.env*
+!.env.example
+.venv/
+*.log
+*.db*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.next/
+node_modules/
+*.tsbuildinfo
+*.wav
+*.ogg
+*.mp3
+*.webm
+next-env.d.ts
