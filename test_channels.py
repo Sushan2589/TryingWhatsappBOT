@@ -94,3 +94,46 @@ def test_upload(monkeypatch):
         files={"audio": ("a.ogg", b"audio")},
     )
     assert r.json()["request"]["slot"] == "address"
+
+
+def test_isolated_webhook(monkeypatch):
+    from wa_local import endpoint
+
+    c = TestClient(endpoint())
+    assert c.post("/simulate").status_code == 404
+    assert (
+        c.get(
+            "/webhook?hub.mode=subscribe&hub.verify_token=challenge&hub.challenge=17"
+        ).text
+        == "17"
+    )
+    assert c.post("/webhook", content=b"{}").status_code == 403
+
+
+def test_nepali_audio(monkeypatch):
+    import base64
+
+    monkeypatch.setenv("WA_LANGUAGE", "ne")
+
+    def decode(data, lang):
+        assert lang == "ne" and data == b"ogg"
+        return "दुई प्लेट चिकेन म:म मगाइदेऊ।"
+
+    monkeypatch.setattr(wa, "transcribe", decode)
+
+    def transport(req):
+        if req.url.host == "lookaside.fbsbx.com":
+            return httpx.Response(200, content=b"ogg")
+        return httpx.Response(
+            200,
+            json={
+                "url": "https://lookaside.fbsbx.com/file",
+                "sha256": base64.b64encode(hashlib.sha256(b"ogg").digest()).decode(),
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(transport))
+    result = wa.process(
+        client, {"from": "123", "id": "voice", "type": "audio", "audio": {"id": "42"}}
+    )
+    assert "कहाँ पठाउने" in result["text"]["body"]

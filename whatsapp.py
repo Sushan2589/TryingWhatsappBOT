@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -71,7 +72,11 @@ def audio(client, media):
             buf.extend(chunk)
             if len(buf) > MAX:
                 raise ValueError()
-    if hashlib.sha256(buf).hexdigest() != meta["sha256"]:
+    digest = hashlib.sha256(buf)
+    if meta["sha256"] not in (
+        digest.hexdigest(),
+        base64.b64encode(digest.digest()).decode("ascii"),
+    ):
         raise ValueError()
     return transcribe(bytes(buf), os.getenv("WA_LANGUAGE") or None)
 
