@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!api.py
+!engine.py
+!intent.py
+!providers.py
+!schema.sql
+!speech.py
+!whatsapp.py
