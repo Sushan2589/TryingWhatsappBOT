@@ -1,6 +1,5 @@
-from dataclasses import dataclass
-from typing import Literal
 import re
+from dataclasses import dataclass
 
 MENU = {
     "Chicken momo": (220, 170, r"chicken mo|चिकेन|चिकन"),
@@ -68,7 +67,11 @@ class Kitchen(Simulation):
 
 class Taxi(Simulation):
     def quote(self, d, r):
-        km = 10 if re.search("airport|विमान|हवाई", d["destination"], re.I) else 5
+        km = (
+            10
+            if re.search("airport|विमान|हवाई", d["destination"], re.IGNORECASE)
+            else 5
+        )
         return dict(
             provider="Mock Taxi",
             total=(100, 70)[r.index] + km * (55, 24)[r.index],

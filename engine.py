@@ -1,8 +1,13 @@
-import os, json, time, sqlite3, secrets
-from pathlib import Path
+import json
+import os
+import secrets
+import sqlite3
+import time
 from contextlib import closing
-from providers import SERVICES, REGIONS
+from pathlib import Path
+
 from intent import parse
+from providers import REGIONS, SERVICES
 
 COPY = {
     "help": (
@@ -80,6 +85,8 @@ def advance(d, text, region, now, fail, token, voice):
     if state == "quote" and now >= d["expires"]:
         d["state"] = "expired"
         return say("expired")
+    if token is not None and token != d.get("id"):
+        return say("review") + " " + d.get("summary", "")
     if a == "CHECK_STATUS":
         return (
             say(d.get("slot") or state)
@@ -97,7 +104,7 @@ def advance(d, text, region, now, fail, token, voice):
     if a == "CONFIRM_REQUEST":
         if state != "quote":
             return say("idle") if state != "draft" else say(d["slot"])
-        if voice or token is not None and token != d["id"]:
+        if voice:
             return say("review") + " " + d["summary"]
         if d["total"] > int(os.getenv("MAX_TOTAL", "3000")):
             d["state"] = "limit"

@@ -1,7 +1,10 @@
-import os, re
+import os
+import re
 from typing import Literal
+
 from pydantic import BaseModel, Field
-from providers import search, MENU
+
+from providers import MENU, search
 
 
 class Intent(BaseModel):
@@ -70,7 +73,7 @@ def parse(text, prior=None, slot=None):
         except Exception:
             pass
     if ride:
-        m = re.search(r"(?:from (.+?) )?to (.+)$", raw, re.I) or re.search(
+        m = re.search(r"(?:from (.+?) )?to (.+)$", raw, re.IGNORECASE) or re.search(
             r"(?:मलाई |मुझे )?(?:([^\s]+)बाट )?(.+?) जान", raw
         )
         if m:
@@ -91,7 +94,7 @@ def parse(text, prior=None, slot=None):
             )
             if 1 <= q <= 50:
                 data["quantity"] = q
-        m = re.search(r"(?:deliver to|to) (.+)$", raw, re.I)
+        m = re.search(r"(?:deliver to|to) (.+)$", raw, re.IGNORECASE)
         if m:
             data["address"] = m[1]
     return Intent(action=action, language=lang, item=item, **data)
