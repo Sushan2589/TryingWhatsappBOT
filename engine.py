@@ -111,7 +111,10 @@ def advance(d, text, region, now, fail, token, voice):
             return say("limit")
         d.update(SERVICES[d["action"]].create(d["id"], fail), start=now)
         return say(d["state"]) + " " + d.get("reference", "") + " " + d["summary"]
-    if state in ("accepted", "on_route", "quote"):
+    if state == "quote":
+        d["state"] = "cancelled"
+        return say("cancelled") + " · " + say("help")
+    if state in ("accepted", "on_route"):
         return say("busy") + " " + d["summary"]
     if a == "REQUEST_HELP":
         return say("help")
@@ -139,6 +142,8 @@ def advance(d, text, region, now, fail, token, voice):
         if not value:
             return say(k)
         d[k] = value
+        if k == "item" and i.quantity:
+            d["quantity"] = i.quantity
     fields = (
         ("pickup", "destination")
         if d["action"] == "BOOK_RIDE"

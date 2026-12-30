@@ -70,8 +70,8 @@ def parse(text, prior=None, slot=None):
             if result and result.action in ("BOOK_RIDE", "ORDER_FOOD"):
                 result.item = search(result.item or "")
                 return result
-        except Exception:
-            pass
+        except Exception as exc:
+            print({"event": "intent_fallback", "type": type(exc).__name__})
     if ride:
         m = re.search(r"(?:from (.+?) )?to (.+)$", raw, re.IGNORECASE) or re.search(
             r"(?:मलाई |मुझे )?(?:([^\s]+)बाट )?(.+?) जान", raw
